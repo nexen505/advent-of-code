@@ -1,17 +1,17 @@
 package aoc_2022
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
 import mul
 import println
 import readInput
+import tools.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.readValue
 
 private val objectMapper = jacksonObjectMapper()
 
 private val comparator: Comparator<List<*>> = Comparator { a, b ->
     fun inRightOrder(a: List<*>, b: List<*>): Int = a.asSequence()
         .zip(b.asSequence())
-        .map { (ai, bi) ->
+        .map { [ai, bi] ->
             when (ai) {
                 is Int -> when (bi) {
                     is Int -> ai.compareTo(bi)
@@ -157,7 +157,7 @@ private fun part1(lines: List<String>): Int {
         .chunked(2)
         .withIndex()
         .filter {
-            val (left, right) = it.value
+            val [left, right] = it.value
             val cmp = comparator.compare(left, right)
 
             cmp == -1
@@ -204,11 +204,11 @@ private fun part1(lines: List<String>): Int {
  *
  */
 private fun part2(lines: List<String>): Long {
-    val dividers = listOf(listOf(listOf(2)), listOf(listOf(6)))
+    val dividers = sequenceOf(listOf(listOf(2)), listOf(listOf(6)))
     val packets = lines.toPackets()
-    val sorted = (dividers + packets).sortedWith(comparator)
 
-    return sorted
+    return (dividers + packets)
+        .sortedWith(comparator)
         .withIndex()
         .filter { it.value in dividers }
         .map { it.index + 1L }

@@ -1,16 +1,16 @@
 plugins {
-    kotlin("jvm") version "2.2.21"
+    kotlin("jvm") version "2.5.0"
 }
 
 dependencies {
-    implementation(platform("com.fasterxml.jackson:jackson-bom:2.20.1"))
-    implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
+    implementation(platform("tools.jackson:jackson-bom:3.3.0"))
+    implementation("tools.jackson.module:jackson-module-kotlin")
 
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
 }
 
 tasks {
     wrapper {
-        gradleVersion = "9.2.1"
+        gradleVersion = "9.9.3"
     }
 }

@@ -1,6 +1,7 @@
 package aoc_2023
 
 import Direction
+import indices2
 import println
 import readInput
 import size2
@@ -52,8 +53,8 @@ private typealias Beam = Triple<Int, Int, Direction>
 private fun Array<CharArray>.getNeighbours(pos: Beam): Set<Beam> {
     val neighbours = mutableSetOf<Beam>()
 
-    val (n, m) = size2()
-    val (i, j, direction) = pos
+    val [n, m] = size2()
+    val [i, j, direction] = pos
     val c = this[i][j]
 
     if (i > 0 && direction to c in GO_UP) {
@@ -73,13 +74,13 @@ private fun Array<CharArray>.getNeighbours(pos: Beam): Set<Beam> {
 }
 
 private fun Array<CharArray>.countEnergizedTiles(start: Beam): Long {
-    val (n, m) = size2()
+    val [n, m] = size2()
     val visited = Array(n) { Array(m) { EnumSet.noneOf(Direction::class.java) } }
     val stack = LinkedList(listOf(start))
 
     while (stack.isNotEmpty()) {
         val current = stack.removeFirst()
-        val (i, j, direction) = current
+        val [i, j, direction] = current
         val visitedDirections = visited[i][j]
 
         if (direction !in visitedDirections) {
@@ -87,7 +88,7 @@ private fun Array<CharArray>.countEnergizedTiles(start: Beam): Long {
 
             val neighbours = getNeighbours(current)
             for (neighbour in neighbours) {
-                val (ni, nj, ndirection) = neighbour
+                val [ni, nj, ndirection] = neighbour
 
                 if (ndirection !in visited[ni][nj]) {
                     stack += neighbour
@@ -204,12 +205,11 @@ private fun part1(lines: List<String>): Long {
  */
 private fun part2(lines: List<String>): Long {
     val chars = lines.toCharArray2()
-    val (n, m) = chars.size2()
-    val candidates = (0..<n)
-        .toList()
-        .asSequence()
-        .flatMap { i -> (0..<m).asSequence().map { j -> i to j } }
-        .flatMap { (i, j) -> Direction.entries.asSequence().map { direction -> Beam(i, j, direction) } }
+    val candidates = chars
+        .indices2()
+        .flatMap { [i, j] ->
+            Direction.entries.asSequence().map { direction -> Beam(i, j, direction) }
+        }
         .toList()
 
     return candidates

@@ -1,5 +1,6 @@
 package aoc_2025
 
+import indices2
 import println
 import readInput
 import size2
@@ -196,7 +197,7 @@ private fun part2(lines: List<String>): Long {
     var removedCnt: Int
     do {
         removedCnt = 0
-        map.removing().forEach { (i, j) ->
+        map.removing().forEach { [i, j] ->
             map[i][j] = Block.EMPTY
             ++removedCnt
         }
@@ -228,21 +229,17 @@ private fun List<String>.toMap(): Array<Array<Block>> {
 }
 
 private fun Array<Array<Block>>.removing(): Sequence<Pair<Int, Int>> {
-    val (n, m) = size2()
+    val [n, m] = size2()
 
-    return (0..<n).asSequence().flatMap { i ->
-        (0..<m)
-            .asSequence()
-            .filter { j -> this[i][j] == Block.PAPER }
-            .filter { j ->
-                5 > (i - 1..i + 1).sumOf { k ->
-                    (j - 1..j + 1).count { l ->
-                        k in 0..<n && l in 0..<m && this[k][l] == Block.PAPER
-                    }
+    return indices2()
+        .filter { [i, j] -> this[i][j] == Block.PAPER }
+        .filter { [i, j] ->
+            5 > (i - 1..i + 1).sumOf { k ->
+                (j - 1..j + 1).count { l ->
+                    k in 0..<n && l in 0..<m && this[k][l] == Block.PAPER
                 }
             }
-            .map { j -> i to j }
-    }
+        }
 }
 
 fun main() {
