@@ -4,6 +4,25 @@ import mul
 import println
 import readInput
 
+private fun productOfThree(lines: List<String>, leastCommonFirst: Boolean): Long {
+    val counts = lines
+        .map(String::toLong)
+        .groupingBy { it }
+        .eachCount()
+    val ordered = if (leastCommonFirst) {
+        counts.entries.asSequence()
+            .sortedBy { it.value }
+    } else {
+        counts.entries.asSequence()
+            .sortedByDescending { it.value }
+    }
+
+    return ordered
+        .take(3)
+        .map { it.key }
+        .mul()
+}
+
 /**
  * --- Day 1: Dusty Shed ---
  *
@@ -53,22 +72,7 @@ import readInput
  *
  * Analyze your list of IDs. What do you get if you multiply together the three IDs which appear most often?
  */
-private fun part1(lines: List<String>): Long {
-    val cnts = mutableMapOf<Long, Long>()
-
-    lines.asSequence()
-        .map { it.toLong() }
-        .forEach {
-            cnts.merge(it, 1) { a, b -> a + b }
-        }
-
-    return cnts.entries
-        .asSequence()
-        .sortedByDescending { it.value }
-        .map { it.key }
-        .take(3)
-        .mul()
-}
+private fun part1(lines: List<String>): Long = productOfThree(lines, leastCommonFirst = false)
 
 /**
  * --- Part Two ---
@@ -81,22 +85,7 @@ private fun part1(lines: List<String>): Long {
  *
  * Analyze your list of IDs again. What do you get if you multiply together the three IDs which appear least often?
  */
-private fun part2(lines: List<String>): Long {
-    val cnts = mutableMapOf<Long, Long>()
-
-    lines.asSequence()
-        .map { it.toLong() }
-        .forEach {
-            cnts.merge(it, 1) { a, b -> a + b }
-        }
-
-    return cnts.entries
-        .asSequence()
-        .sortedBy { it.value }
-        .map { it.key }
-        .take(3)
-        .mul()
-}
+private fun part2(lines: List<String>): Long = productOfThree(lines, leastCommonFirst = true)
 
 fun main() {
 
