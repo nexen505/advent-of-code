@@ -5,27 +5,18 @@ import readInput
 
 const val PATTERN = "roygbv"
 
-private fun distances(pattern: String): Map<Char, Map<Char, Long>> {
-    val distances = mutableMapOf<Char, Map<Char, Long>>()
-    val field = pattern.repeat(2)
-    pattern.withIndex().forEach { [i, ch] ->
-        val charDistances = mutableMapOf<Char, Long>()
-        pattern.indices.forEach { j ->
-            charDistances[field[i + j + 1]] = j + 1L
-        }
-
-        distances[ch] = charDistances
-    }
-
-    return distances
-}
-
 private fun distance(line: String, pattern: String): Long {
-    val path = "r$line"
-    val distances = distances(pattern)
+    require(pattern.isNotEmpty())
 
-    return (0..<path.length - 1).sumOf { i ->
-        distances[path[i]]!![path[i + 1]]!!
+    val positions = pattern.withIndex().associate { [i, c] -> c to i }
+    var current = 0
+
+    return line.sumOf { color ->
+        val target = positions.getValue(color)
+        val steps = (target - current + pattern.length) % pattern.length
+        current = target
+
+        (if (steps == 0) pattern.length else steps).toLong()
     }
 }
 
@@ -106,12 +97,14 @@ private fun part1(lines: List<String>, pattern: String = PATTERN): Long =
  * Use the Elves' trick to rearrange the instructions in the program. Starting at a red waypoint, what distance would the rearranged program cause the robot to travel?
  */
 private fun part2(lines: List<String>, pattern: String = PATTERN): Long {
+    require(pattern.isNotEmpty())
+
     val line = lines.single()
     val chars = line.groupingBy { it }.eachCount()
-    val order = "${pattern[0]}${pattern.substring(1).reversed()}"
-    val rearranged = order.toCharArray()
-        .asSequence()
-        .joinToString("") { it.toString().repeat(chars[it] ?: 0) }
+    val order = "${pattern.take(1)}${pattern.drop(1).reversed()}"
+    val rearranged = order.asSequence().joinToString("") {
+        it.toString().repeat(chars[it] ?: 0)
+    }
 
     return distance(rearranged, pattern)
 }
